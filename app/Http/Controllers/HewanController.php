@@ -39,18 +39,17 @@ class HewanController extends Controller
             'hewan_data' => [
                 'required',
                 'string',
-                // Pastikan formatnya "word word numberTh floatkg"
                 function ($attribute, $value, $fail) {
                     $parts = explode(' ', $value, 4);
                     if (count($parts) !== 4) {
-                        $fail('Format input hewan harus: NAMA_HEWAN[spasi]JENIS[spasi]USIA(..Th)[spasi]BERAT(..kg)');
+                        $fail('Format input hewan harus: NAMA[spasi]JENIS[spasi]USIA[spasi]BERAT');
                         return;
                     }
-                    if (!preg_match('/^\d+Th$/', $parts[2])) {
-                        $fail('Format usia harus angka diikuti "Th", contoh: 2Th');
+                    if (!preg_match('/^\d+(th|thn|tahun)$/i', $parts[2])) {
+                        $fail('Format usia salah. Contoh: 2th, 3thn, 4tahun (case-insensitive)');
                     }
-                    if (!preg_match('/^[\d\.]+kg$/', $parts[3])) {
-                        $fail('Format berat harus angka desimal diikuti "kg", contoh: 4.5kg');
+                    if (!preg_match('/^[\d,\.]+(kg)$/i', $parts[3])) {
+                        $fail('Format berat salah. Contoh: 4.5kg, 5,5KG (case-insensitive)');
                     }
                 },
             ],
@@ -65,13 +64,18 @@ class HewanController extends Controller
         // Memecah data
         list($nama, $spesies, $usiaStr, $beratStr) = explode(' ', $request->input('hewan_data'), 4);
 
-        $usia = (int) $usiaStr;
-        $berat = (float) $beratStr;
+        // Mengolah data sesuai aturan
+        $nama_hewan = strtoupper($nama);
+        $spesies_hewan = strtoupper($spesies);
+        $usia = (int) $usiaStr; // "2thn" akan menjadi 2
+        $berat_cleaned = str_replace(',', '.', $beratStr); // ganti koma jadi titik
+        $berat = (float) $berat_cleaned; // "4.5kg" akan menjadi 4.5
+
         $tanggal_lahir = Carbon::now()->subYears($usia)->format('Y-m-d');
 
         Hewan::create([
-            'nama' => $nama,
-            'spesies' => $spesies,
+            'nama' => $nama_hewan,
+            'spesies' => $spesies_hewan,
             'ras' => 'N/A', // 'ras' tidak ada di input, diisi default
             'tanggal_lahir' => $tanggal_lahir,
             'berat' => $berat,
@@ -98,7 +102,8 @@ class HewanController extends Controller
         $pemiliks = Pemilik::orderBy('nama')->get();
         // Membuat kembali string data hewan untuk ditampilkan di form edit
         $usia = Carbon::parse($hewan->tanggal_lahir)->age;
-        $hewan_data = "{$hewan->nama} {$hewan->spesies} {$usia}Th {$hewan->berat}kg";
+        $berat_formatted = str_replace('.', ',', $hewan->berat); // Tampilkan dengan koma
+        $hewan_data = "{$hewan->nama} {$hewan->spesies} {$usia}th {$berat_formatted}kg";
 
         return view('hewan.edit', compact('hewan', 'pemiliks', 'hewan_data'));
     }
@@ -116,14 +121,14 @@ class HewanController extends Controller
                 function ($attribute, $value, $fail) {
                     $parts = explode(' ', $value, 4);
                     if (count($parts) !== 4) {
-                        $fail('Format input hewan harus: NAMA_HEWAN[spasi]JENIS[spasi]USIA(..Th)[spasi]BERAT(..kg)');
+                        $fail('Format input hewan harus: NAMA[spasi]JENIS[spasi]USIA[spasi]BERAT');
                         return;
                     }
-                    if (!preg_match('/^\d+Th$/', $parts[2])) {
-                        $fail('Format usia harus angka diikuti "Th", contoh: 2Th');
+                    if (!preg_match('/^\d+(th|thn|tahun)$/i', $parts[2])) {
+                        $fail('Format usia salah. Contoh: 2th, 3thn, 4tahun (case-insensitive)');
                     }
-                    if (!preg_match('/^[\d\.]+kg$/', $parts[3])) {
-                        $fail('Format berat harus angka desimal diikuti "kg", contoh: 4.5kg');
+                    if (!preg_match('/^[\d,\.]+(kg)$/i', $parts[3])) {
+                        $fail('Format berat salah. Contoh: 4.5kg, 5,5KG (case-insensitive)');
                     }
                 },
             ],
@@ -138,13 +143,18 @@ class HewanController extends Controller
         // Memecah data
         list($nama, $spesies, $usiaStr, $beratStr) = explode(' ', $request->input('hewan_data'), 4);
 
-        $usia = (int) $usiaStr;
-        $berat = (float) $beratStr;
+        // Mengolah data sesuai aturan
+        $nama_hewan = strtoupper($nama);
+        $spesies_hewan = strtoupper($spesies);
+        $usia = (int) $usiaStr; // "2thn" akan menjadi 2
+        $berat_cleaned = str_replace(',', '.', $beratStr); // ganti koma jadi titik
+        $berat = (float) $berat_cleaned; // "4.5kg" akan menjadi 4.5
+        
         $tanggal_lahir = Carbon::now()->subYears($usia)->format('Y-m-d');
 
         $hewan->update([
-            'nama' => $nama,
-            'spesies' => $spesies,
+            'nama' => $nama_hewan,
+            'spesies' => $spesies_hewan,
             'tanggal_lahir' => $tanggal_lahir,
             'berat' => $berat,
             'pemilik_id' => $request->input('pemilik_id'),
