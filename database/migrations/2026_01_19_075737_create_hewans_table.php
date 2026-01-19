@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('nama');
             $table->string('spesies');
             $table->string('ras');
-            $table->integer('umur');
+            $table->date('tanggal_lahir');
             $table->foreignId('pemilik_id')->constrained('pemiliks')->onDelete('cascade');
             $table->timestamps();
         });
