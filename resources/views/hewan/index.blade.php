@@ -19,7 +19,8 @@
                                     <th scope="col">NAMA</th>
                                     <th scope="col">SPESIES</th>
                                     <th scope="col">RAS</th>
-                                    <th scope="col">UMUR</th>
+                                    <th scope="col">TANGGAL LAHIR</th>
+                                    <th scope="col">BERAT (KG)</th>
                                     <th scope="col">PEMILIK</th>
                                     <th scope="col" style="width: 20%">AKSI</th>
                                 </tr>
@@ -30,7 +31,8 @@
                                         <td>{{ $hewan->nama }}</td>
                                         <td>{{ $hewan->spesies }}</td>
                                         <td>{{ $hewan->ras }}</td>
-                                        <td>{{ $hewan->umur }}</td>
+                                        <td>{{ \Carbon\Carbon::parse($hewan->tanggal_lahir)->format('d-m-Y') }}</td>
+                                        <td>{{ $hewan->berat }}</td>
                                         <td>{{ $hewan->pemilik->nama }}</td>
                                         <td class="text-center">
                                             <form onsubmit="return confirm('Apakah Anda Yakin ?');"
