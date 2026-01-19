@@ -17,6 +17,7 @@
                             <thead>
                                 <tr>
                                     <th scope="col">NAMA</th>
+                                    <th scope="col">KODE HEWAN</th>
                                     <th scope="col">SPESIES</th>
                                     <th scope="col">RAS</th>
                                     <th scope="col">TANGGAL LAHIR</th>
@@ -29,6 +30,7 @@
                                 @forelse ($hewans as $hewan)
                                     <tr>
                                         <td>{{ $hewan->nama }}</td>
+                                        <td>{{ $hewan->kode_hewan }}</td>
                                         <td>{{ $hewan->spesies }}</td>
                                         <td>{{ $hewan->ras }}</td>
                                         <td>{{ \Carbon\Carbon::parse($hewan->tanggal_lahir)->format('d-m-Y') }}</td>

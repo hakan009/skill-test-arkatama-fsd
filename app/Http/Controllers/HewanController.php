@@ -73,7 +73,7 @@ class HewanController extends Controller
 
         $tanggal_lahir = Carbon::now()->subYears($usia)->format('Y-m-d');
 
-        Hewan::create([
+        $hewan = Hewan::create([
             'nama' => $nama_hewan,
             'spesies' => $spesies_hewan,
             'ras' => 'N/A', // 'ras' tidak ada di input, diisi default
@@ -81,6 +81,13 @@ class HewanController extends Controller
             'berat' => $berat,
             'pemilik_id' => $request->input('pemilik_id'),
         ]);
+
+        // Generate dan simpan kode hewan
+        $hhmm = $hewan->created_at->format('Hi');
+        $owner_id_padded = str_pad($hewan->pemilik_id, 4, '0', STR_PAD_LEFT);
+        $hewan_id_padded = str_pad($hewan->id, 4, '0', STR_PAD_LEFT);
+        $hewan->kode_hewan = "{$hhmm}{$owner_id_padded}{$hewan_id_padded}";
+        $hewan->save();
 
         return redirect()->route('hewan.index')
             ->with('success', 'Hewan berhasil ditambahkan.');
